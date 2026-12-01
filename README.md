@@ -45,6 +45,23 @@ Choose an `APPNAME` that nobody else uses, for example `anna-gpu`.
 | `./stop.sh` | Stop the pod and give the GPU back. Please do this when you are not using it for a few days |
 | `./start.sh` | Start it again (also after a stop) |
 
+### Copying files with `krsync.sh`
+
+`krsync.sh` is `rsync` that understands pods (`pod:path` or `pod@namespace:path`):
+
+```bash
+./krsync.sh -Pav ./mydata/ mypod:/data/mydata/
+```
+
+It can also copy between a normal ssh machine and a pod, which plain rsync cannot (two remote ends).
+Your laptop relays the data, so the pod does not need to reach the ssh machine and the ssh machine needs no kubectl:
+
+```bash
+./krsync.sh -Pav sshhost:/opt/data/run1 mypod:/data/run1
+```
+
+Both ends need `rsync` installed. Options for ssh (port, key) go in `KRSYNC_SSH`, for example `KRSYNC_SSH="ssh -p 2222"`.
+
 ## Adding a package
 
 1. Add it to `requirements.txt` (or `requirements.apt`).
