@@ -1,7 +1,7 @@
 # GPU development container for the IMSB Kubernetes cluster.
 # You normally do not need to edit this file: add packages to
 # requirements.apt (system) and requirements.txt (Python) instead.
-FROM nvcr.io/nvidia/pytorch:26.11-py3
+FROM docker.io/pytorch/pytorch:2.6.0-cuda12.4-cudnn9-runtime
 
 ARG DEBIAN_FRONTEND=noninteractive
 
@@ -17,9 +17,7 @@ RUN apt-get update \
 ARG USERNAME
 ARG USER_UID
 ARG USER_GID
-# The NVIDIA image (Ubuntu 24.04) ships a default "ubuntu" user with UID/GID 1000; remove it so it cannot clash.
-RUN if id -u ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
- && groupadd --gid "$USER_GID" "$USERNAME" \
+RUN groupadd --gid "$USER_GID" "$USERNAME" \
  && useradd --uid "$USER_UID" --gid "$USER_GID" -m -s /usr/bin/zsh "$USERNAME" \
  && echo "$USERNAME ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/$USERNAME" \
  && chmod 0440 "/etc/sudoers.d/$USERNAME"
