@@ -24,18 +24,18 @@ spec:
       labels:
         app: ${APPNAME}
     spec:
-      nodeSelector:
-        env: imsb
+      # nodeSelector:
+      #   env: imsb
       affinity:
         nodeAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: gpu_memory
-                    operator: In
-                    values:
-                      - "40"
+      #     preferredDuringSchedulingIgnoredDuringExecution:
+      #       - weight: 100
+      #         preference:
+      #           matchExpressions:
+      #             - key: gpu_memory
+      #               operator: In
+      #               values:
+      #                 - "40"
       securityContext:
         runAsNonRoot: true
         runAsUser: ${USER_UID}
@@ -50,34 +50,34 @@ spec:
           command: ["sleep", "infinity"]
           envFrom:
             - configMapRef:
-                name: proxy-config   # cluster proxy settings (pip, git, wandb, ...)
+                name: proxy-config # cluster proxy settings (pip, git, wandb, ...)
           resources:
             requests:
               cpu: "${CPU}"
               memory: ${MEMORY}
-              nvidia.com/gpu: "${GPU}"
+              nvidia.com/mig-1g.35gb: "${GPU}"
             limits:
               memory: ${MEMORY}
-              nvidia.com/gpu: "${GPU}"
+              nvidia.com/mig-1g.35gb: "${GPU}"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
               drop:
                 - ALL
           volumeMounts:
-            - name: dshm               # shared memory for PyTorch DataLoader workers
+            - name: dshm # shared memory for PyTorch DataLoader workers
               mountPath: /dev/shm
-            - name: data               # your storage; only /data survives a restart
+            - name: data # your storage; only /data survives a restart
               mountPath: /data/
-              subPath: "${DATA_SUBPATH}"   # folder inside the storage; empty = all of it
+              subPath: "${DATA_SUBPATH}" # folder inside the storage; empty = all of it
       volumes:
         - name: dshm
           emptyDir:
             medium: Memory
         # Storage from .env: start.sh keeps either the "only-pvc" or the "only-nfs" lines.
         - name: data
-          persistentVolumeClaim:             # only-pvc
-            claimName: ${DATA_PVC}           # only-pvc
-          nfs:                               # only-nfs
-            server: ${DATA_NFS_SERVER}       # only-nfs
-            path: ${DATA_NFS_PATH}           # only-nfs
+          persistentVolumeClaim: # only-pvc
+            claimName: ${DATA_PVC} # only-pvc
+          nfs: # only-nfs
+            server: ${DATA_NFS_SERVER} # only-nfs
+            path: ${DATA_NFS_PATH} # only-nfs
